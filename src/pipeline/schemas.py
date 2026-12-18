@@ -28,8 +28,34 @@ class SinglePassAnalysis(BaseModel):
 
 class FastCorrection(BaseModel):
     has_errors: bool = Field(description="True if errors are found.")
-    corrected_text: str = Field(description="The clean corrected German sentence. ABSOLUTELY NO HTML TAGS HERE. If no errors, return the original sentence.")
+    corrected_text: str = Field(description=(
+        "The clean corrected German sentence. ABSOLUTELY NO HTML TAGS HERE. If no errors, return the original sentence. "
+        "Fix only real errors with minimal changes: keep the user's wording, word choice and quotation marks; "
+        "leave quoted text (e.g. labels, titles) as written unless it contains a spelling mistake."
+    ))
     translation: str = Field(description="Translation of the corrected sentence into the requested language.")
 
 class DetailedErrors(BaseModel):
-    errors: List[ErrorDetail] = Field(description="List of detected errors. Must match the differences between the original and corrected text.")
+    errors: List[ErrorDetail] = Field(description=(
+        "List of detected errors. Must match the differences between the original and corrected text. "
+        "Each error is listed exactly once, with the smallest fragment that contains it. "
+        "Fragments must not overlap: do not add a summary entry for a whole clause or sentence "
+        "whose changes are already listed as separate errors. "
+        "Do not report typographic quotation-mark style as an error."
+    ))
+
+
+def dedupe_errors(errors: list[dict]) -> list[dict]:
+    """Drop repeated errors with the same fragment, correction and subcategory."""
+    seen = set()
+    unique = []
+    for err in errors:
+        key = (
+            err["error_fragment"].strip().lower(),
+            err["correction"].strip().lower(),
+            err["subcategory"],
+        )
+        if key not in seen:
+            seen.add(key)
+            unique.append(err)
+    return unique

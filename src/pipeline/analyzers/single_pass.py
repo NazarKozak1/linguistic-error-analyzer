@@ -11,20 +11,18 @@ import diff_match_patch as dmp_module
 
 from src.utils.enums import OutputLanguage
 from src.pipeline.taxonomy import TAG_TO_CATEGORY
-from src.pipeline.schemas import FastCorrection, DetailedErrors
+from src.pipeline.schemas import FastCorrection, DetailedErrors, dedupe_errors
 
 load_dotenv()
 
 class SinglePassAnalyzer:
-    def __init__(self, api_key: str | None = None, model: str = "gpt-4o-mini"):
+    def __init__(self, api_key: str | None = None, model: str = "gpt-5.6-luna"):
         """Init async analyzer."""
         key = api_key or os.getenv("OPENAI_API_KEY")
         if not key:
             raise ValueError("api key is missing")
 
         self.temperature = 1
-        if model == "gpt-4o-mini":
-            self.temperature = 0.
 
         self.client = AsyncOpenAI(api_key=key)
         self.model = model
@@ -139,6 +137,6 @@ class SinglePassAnalyzer:
             final_errors.append(err_dict)
 
         return {
-            "errors": final_errors,
+            "errors": dedupe_errors(final_errors),
             "tokens": tokens
         }

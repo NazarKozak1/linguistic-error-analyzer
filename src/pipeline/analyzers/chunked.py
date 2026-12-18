@@ -13,7 +13,7 @@ from openai import AsyncOpenAI
 import nltk
 from nltk.tokenize import sent_tokenize
 
-from src.pipeline.schemas import FastCorrection, DetailedErrors
+from src.pipeline.schemas import FastCorrection, DetailedErrors, dedupe_errors
 from src.pipeline.taxonomy import TAG_TO_CATEGORY
 from src.utils.enums import OutputLanguage
 
@@ -27,7 +27,7 @@ except LookupError:
 
 
 class ChunkedAnalyzer:
-    def __init__(self, api_key: str | None = None, model: str = "gpt-4o-mini"):
+    def __init__(self, api_key: str | None = None, model: str = "gpt-5.6-luna"):
         key = api_key or os.getenv("OPENAI_API_KEY")
         if not key:
             raise ValueError("api key is missing")
@@ -186,6 +186,6 @@ class ChunkedAnalyzer:
         total_tokens = sum(r['tokens'] for r in chunk_results)
 
         return {
-            "errors": total_errors,
+            "errors": dedupe_errors(total_errors),
             "tokens": total_tokens
         }

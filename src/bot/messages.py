@@ -23,8 +23,8 @@ import contextlib
 logger = get_logger(__name__)
 router = Router()
 
-single_pass_analyzer = SinglePassAnalyzer(model="gpt-5-mini")
-chunked_analyzer = ChunkedAnalyzer(model="gpt-5-mini")
+single_pass_analyzer = SinglePassAnalyzer(model="gpt-5.6-luna")
+chunked_analyzer = ChunkedAnalyzer(model="gpt-5.6-luna")
 
 # Map short language codes from DB to the Enum expected by OpenAI
 LANG_MAPPING = {
